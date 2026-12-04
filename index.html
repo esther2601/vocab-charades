@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#073d29">
+<title>词语大玩家：你演我猜</title>
+
+<style>
+:root {
+    --green-dark: #073d29;
+    --green: #087443;
+    --green-light: #13a05e;
+    --yellow: #ffdc42;
+    --white: #ffffff;
+    --text: #173d2c;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Microsoft YaHei", "PingFang SC",
+                 "Noto Sans SC", Arial, sans-serif;
+    background: var(--green-dark);
+    color: var(--white);
+    overflow-x: hidden;
+}
+
+.field {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.3)),
+        repeating-linear-gradient(
+            90deg,
+            #0b633b 0px,
+            #0b633b 100px,
+            #08703e 100px,
+            #08703e 200px
+        );
+}
+
+.field::before {
+    content: "";
+    position: absolute;
+    width: 75vw;
+    height: 75vw;
+    max-width: 650px;
+    max-height: 650px;
+    border: 3px solid rgba(255,255,255,.15);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.field::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    border-top: 3px solid rgba(255,255,255,.13);
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+    padding: 25px 20px 45px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.logo {
+    font-weight: 900;
+    font-size: 19px;
+    color: var(--yellow);
+}
+
+.header-tag {
+    font-size: 13px;
+    background: rgba(255,255,255,.15);
+    padding: 8px 14px;
+    border-radius: 20px;
+}
+
+.screen {
+    width: 100%;
+    display: none;
+    animation: fadeIn .45s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardPop {
+    0% { opacity: 0; transform: scale(.88) rotate(-2deg); }
+    70% { transform: scale(1.03) rotate(1deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+.hero {
+    text-align: center;
+    padding: 15px 0 25px;
+}
+
+.football-icon {
+    font-size: 76px;
+    display: block;
+    margin-bottom: 15px;
+    animation: bounce 2s infinite;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 6vw, 51px);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 12px;
+    color: var(--white);
+    text-shadow: 3px 4px 0 rgba(0,0,0,.2);
+}
+
+.hero h1 span {
+    color: var(--yellow);
+}
+
+.subtitle {
+    font-size: 17px;
+    color: rgba(255,255,255,.85);
+    letter-spacing: 1px;
+}
+
+.total-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 12px 25px;
+    border-radius: 30px;
+    background: var(--yellow);
+    color: var(--green-dark);
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.rules-card {
+    width: 100%;
+    background: rgba(255,255,255,.96);
+    color: var(--text);
+    border-radius: 20px;
+    padding: 25px 28px;
+    margin: 15px 0 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.18);
+}
+
+.rules-title {
+    font-size: 21px;
+    font-weight: 900;
+    margin-bottom: 16px;
+    color: var(--green);
+}
+
+.rule-section {
+    margin-bottom: 20px;
+}
+
+.rule-section:last-child {
+    margin-bottom: 0;
+}
+
+.rule-section h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: var(--green-dark);
+}
+
+.rule-section ol {
+    padding-left: 22px;
+}
+
+.rule-section li {
+    font-size: 14px;
+    line-height: 1.85;
+    margin-bottom: 4px;
+}
+
+.rule-section.en li {
+    color: #53645a;
+}
+
+.main-btn {
+    width: 100%;
+    max-width: 350px;
+    display: block;
+    margin: 0 auto;
+    border: none;
+    border-radius: 15px;
+    padding: 17px 25px;
+    background: var(--yellow);
+    color: var(--green-dark);
+    font-size: 21px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c6a622;
+    transition: .2s;
+}
+
+.main-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #c6a622;
+}
+
+.main-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #c6a622;
+}
+
+.game-top {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.game-top h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.game-top p {
+    color: rgba(255,255,255,.8);
+    font-size: 14px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.progress-number {
+    color: var(--yellow);
+    font-size: 18px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 13px;
+    background: rgba(255,255,255,.2);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 35px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--yellow);
+    border-radius: 20px;
+    transition: width .4s ease;
+}
+
+.word-card {
+    width: 100%;
+    min-height: 300px;
+    background: linear-gradient(145deg, #ffffff, #edf7ef);
+    color: var(--text);
+    border-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,.25);
+    position: relative;
+    overflow: hidden;
+}
+
+.word-card::before,
+.word-card::after {
+    content: "";
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border: 3px solid rgba(8,116,67,.09);
+    border-radius: 50%;
+}
+
+.word-card::before { top: -50px; left: -35px; }
+.word-card::after { bottom: -50px; right: -35px; }
+
+.card-label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--green);
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+}
+
+.word {
+    font-size: clamp(43px, 9vw, 72px);
+    font-weight: 900;
+    text-align: center;
+    color: var(--green-dark);
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.card-hint {
+    margin-top: 25px;
+    font-size: 14px;
+    color: #789082;
+}
+
+.word-card.animate {
+    animation: cardPop .45s ease;
+}
+
+.game-message {
+    text-align: center;
+    margin: 23px 0;
+    font-size: 15px;
+    color: rgba(255,255,255,.9);
+}
+
+.game-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+}
+
+.next-btn {
+    width: 100%;
+    max-width: 350px;
+    background: var(--yellow);
+    color: var(--green-dark);
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 19px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #c6a622;
+    transition: .2s;
+}
+
+.next-btn:hover { transform: translateY(-2px); }
+
+.restart-btn {
+    width: 100%;
+    max-width: 350px;
+    background: rgba(255,255,255,.12);
+    color: white;
+    border: 2px solid rgba(255,255,255,.65);
+    border-radius: 14px;
+    padding: 13px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.restart-btn:hover {
+    background: rgba(255,255,255,.23);
+}
+
+.complete {
+    text-align: center;
+    padding: 50px 10px;
+}
+
+.trophy {
+    font-size: 95px;
+    margin-bottom: 20px;
+    display: block;
+    animation: bounce 1.5s infinite;
+}
+
+.complete h2 {
+    font-size: clamp(29px, 6vw, 42px);
+    color: var(--yellow);
+    line-height: 1.4;
+    margin-bottom: 15px;
+}
+
+.complete p {
+    font-size: 17px;
+    line-height: 1.8;
+    color: rgba(255,255,255,.9);
+    margin-bottom: 30px;
+}
+
+.complete-count {
+    display: inline-block;
+    padding: 13px 25px;
+    background: rgba(255,255,255,.15);
+    border-radius: 30px;
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+footer {
+    margin-top: auto;
+    padding-top: 35px;
+    font-size: 12px;
+    color: rgba(255,255,255,.5);
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .container { padding: 18px 15px 30px; }
+    header { margin-bottom: 25px; }
+    .logo { font-size: 16px; }
+    .header-tag { font-size: 11px; padding: 7px 10px; }
+    .football-icon { font-size: 60px; }
+    .hero { padding-top: 5px; }
+    .rules-card { padding: 20px 18px; }
+    .rule-section li { font-size: 13px; }
+    .word-card { min-height: 250px; }
+    .progress-track { margin-bottom: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="field"></div>
+
+<div class="container">
+
+<header>
+    <div class="logo">⚽ VOCABULARY CHALLENGE</div>
+    <div class="header-tag">UNIT 2 & 3</div>
+</header>
+
+<section id="startScreen" class="screen active">
+    <div class="hero">
+        <span class="football-icon">⚽</span>
+        <h1>词语大玩家：<br><span>你演我猜</span></h1>
+        <p class="subtitle">Unit 2 & Unit 3 · 1对1词汇挑战</p>
+        <div class="total-badge">🏆 27 个词语挑战</div>
+    </div>
+
+    <div class="rules-card">
+        <div class="rules-title">📋 游戏规则 Rules</div>
+
+        <div class="rule-section">
+            <h3>🇨🇳 游戏规则</h3>
+            <ol>
+                <li>学生抽取一个词语卡。</li>
+                <li>学生只能通过动作和表情表演，不能说出词语。</li>
+                <li>老师根据学生的表演猜出正确词语。</li>
+                <li>猜对后，点击「下一个词语」继续挑战。</li>
+                <li>每个词语只能出现一次，完成全部27个词语即可获胜！</li>
+            </ol>
+        </div>
+
+        <div class="rule-section en">
+            <h3>🇬🇧 Game Rules</h3>
+            <ol>
+                <li>The student picks a vocabulary card.</li>
+                <li>Act out the word using gestures and facial expressions only. No speaking!</li>
+                <li>The teacher guesses the correct word.</li>
+                <li>Once the teacher guesses correctly, click "Next Word" to continue.</li>
+                <li>Each word appears only once. Complete all 27 words to win!</li>
+            </ol>
+        </div>
+    </div>
+
+    <button class="main-btn" onclick="startGame()">⚽ 开始游戏 START GAME</button>
+</section>
+
+<section id="gameScreen" class="screen">
+    <div class="game-top">
+        <h2>⚽ 比赛进行中！</h2>
+        <p>学生表演 · 老师猜词</p>
+    </div>
+
+    <div class="progress-info">
+        <span>🏆 游戏进度</span>
+        <span class="progress-number" id="progressText">第 1 / 27 题</span>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="word-card" id="wordCard">
+        <div class="card-label">YOUR VOCABULARY CARD</div>
+        <div class="word" id="wordDisplay">睡眠</div>
+        <div class="card-hint">🎭 准备好了吗？开始表演！</div>
+    </div>
+
+    <div class="game-message" id="gameMessage">不能说话，只能用动作和表情表达！</div>
+
+    <div class="game-buttons">
+        <button class="next-btn" onclick="nextWord()">猜对了！下一个词语 ➜</button>
+        <button class="restart-btn" onclick="restartGame()">🔄 重新开始</button>
+    </div>
+</section>
+
+<section id="completeScreen" class="screen">
+    <div class="complete">
+        <span class="trophy">🏆</span>
+        <h2>恭喜完成所有挑战！</h2>
+        <p>太棒了！你已经成功完成全部27个词语！<br>You have completed all 27 vocabulary challenges!</p>
+        <div class="complete-count">⚽ 27 / 27 全部通关！</div>
+        <button class="main-btn" onclick="restartGame()">🔄 再玩一次 PLAY AGAIN</button>
+    </div>
+</section>
+
+<footer>⚽ 词语大玩家 · Vocabulary World Cup ⚽</footer>
+
+</div>
+
+<script>
+const vocabulary = [
+    "睡眠", "频率", "敞开心扉", "聊天", "抒发", "沮丧", "接触", "曾经",
+    "拥有", "受益", "测验", "及格", "挫折", "持之以恒", "基础", "磨炼",
+    "真挚", "师傅", "窍门", "援手", "慷慨解囊", "和睦", "冷漠", "挑剔",
+    "开销", "偶尔", "弊端"
+];
+
+let shuffledWords = [];
+let currentIndex = 0;
+const TOTAL_WORDS = vocabulary.length;
+
+function shuffleWords() {
+    shuffledWords = [...vocabulary];
+
+    for (let i = shuffledWords.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledWords[i], shuffledWords[j]] = [shuffledWords[j], shuffledWords[i]];
+    }
+}
+
+function showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+    document.getElementById(screenId).classList.add("active");
+}
+
+function startGame() {
+    shuffleWords();
+    currentIndex = 0;
+    showScreen("gameScreen");
+    displayWord();
+}
+
+function displayWord() {
+    if (currentIndex >= TOTAL_WORDS) {
+        finishGame();
+        return;
+    }
+
+    document.getElementById("wordDisplay").textContent = shuffledWords[currentIndex];
+    document.getElementById("progressText").textContent =
+        `第 ${currentIndex + 1} / ${TOTAL_WORDS} 题`;
+
+    const percentage = ((currentIndex + 1) / TOTAL_WORDS) * 100;
+    document.getElementById("progressFill").style.width = percentage + "%";
+    document.getElementById("gameMessage").textContent =
+        "🎭 不能说话，只能用动作和表情表达！";
+
+    const card = document.getElementById("wordCard");
+    card.classList.remove("animate");
+    void card.offsetWidth;
+    card.classList.add("animate");
+}
+
+function nextWord() {
+    currentIndex++;
+
+    if (currentIndex >= TOTAL_WORDS) {
+        finishGame();
+        return;
+    }
+
+    displayWord();
+}
+
+function finishGame() {
+    showScreen("completeScreen");
+}
+
+function restartGame() {
+    shuffleWords();
+    currentIndex = 0;
+    showScreen("gameScreen");
+    displayWord();
+}
+
+if (vocabulary.length !== 27) {
+    console.error("词语数量错误！目前共有：" + vocabulary.length);
+}
+</script>
+
+</body>
+</html>
